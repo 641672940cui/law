@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <title>东东的道法题库</title>
+    <style>
+        :root {
+            --bg: #e8f4f8;
+            --card: #ffffff;
+            --primary: #4a90b8;
+            --primary-light: #d0e8f5;
+            --primary-dark: #357a9e;
+            --accent: #f0a050;
+            --correct: #5cb878;
+            --correct-bg: #e6f5e9;
+            --wrong: #e05555;
+            --wrong-bg: #fce8e8;
+            --hint: #5b9bd5;
+            --hint-bg: #e8f2fa;
+            --border: #c8dce8;
+            --text: #2c3e4a;
+            --text-light: #5a7a8a;
+            --shadow: 0 4px 20px rgba(74, 144, 184, 0.12);
+            --radius: 20px;
+            --font: 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: linear-gradient(160deg, #e8f4f8 0%, #dcecf4 25%, #eaf2f8 55%, #e0eef6 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            -webkit-tap-highlight-color: transparent;
+            background-attachment: fixed;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            padding: 18px 12px 22px;
+            border: 2px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: -35px;
+            right: -35px;
+            width: 110px;
+            height: 110px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .app-container::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: -25px;
+            width: 80px;
+            height: 80px;
+            background: #fce8d0;
+            border-radius: 50%;
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        header .logo-icon {
+            font-size: 2rem;
+            display: block;
+            animation: floatIcon 2.5s ease-in-out infinite;
+        }
+        @keyframes floatIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-7px);
+            }
+            55% {
+                transform: translateY(0);
+            }
+            75% {
+                transform: translateY(-4px);
+            }
+        }
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #357a9e, #5ba0c8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        header .subtitle {
+            font-size: 0.82rem;
+            color: var(--accent);
+            margin-top: 2px;
+            font-weight: 600;
+            background: #fef5e8;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 5px;
+            background: #eaf4fa;
+            border-radius: 40px;
+            padding: 5px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+            z-index: 1;
+        }
+        .tab-btn {
+            flex: 1 0 auto;
+            padding: 10px 6px;
+            border: none;
+            background: transparent;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.25s;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 10px rgba(74, 144, 184, 0.15);
+            font-weight: 700;
+            transform: scale(1.03);
+        }
+        .tab-btn .badge {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 20px;
+            padding: 2px 9px;
+            font-size: 0.68rem;
+            margin-left: 3px;
+            font-weight: 700;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-bar {
+            background: #dce8f2;
+            height: 10px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #5ba0c8, #7cc0e0);
+            height: 10px;
+            border-radius: 20px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary);
+            font-size: 0.93rem;
+        }
+        .score-row span:last-child {
+            background: #eaf4fa;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        /* ========== 连线题拖拽 ========== */
+        .drag-match-container {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .drag-left-col,
+        .drag-right-col {
+            flex: 1 1 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 125px;
+        }
+        .drag-col-label {
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            background: #eaf4fa;
+            padding: 6px;
+            border-radius: 12px;
+        }
+        .drag-item {
+            background: #fff;
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 9px 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.78rem;
+            cursor: grab;
+            transition: all 0.2s;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+            color: var(--text);
+            user-select: none;
+            background: #f9fcfe;
+            position: relative;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+        }
+        .drag-item.dragging {
+            opacity: 0.4;
+            border-style: solid;
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .drag-item.drag-over {
+            border-color: var(--accent) !important;
+            background: #fef5e8 !important;
+            box-shadow: 0 0 0 4px rgba(240, 160, 80, 0.2);
+            animation: pulse 0.8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px rgba(240, 160, 80, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(240, 160, 80, 0.08);
+            }
+        }
+        .drag-item .badge-num {
+            display: inline-block;
+            background: var(--primary-light);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            font-size: 0.68rem;
+            margin-right: 4px;
+            color: var(--primary);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        /* 配对状态 */
+        .drag-item.paired-left {
+            border-style: solid;
+            border-color: var(--primary);
+            background: #e8f2f8;
+            cursor: default;
+        }
+        .drag-item.paired-right {
+            border-style: solid;
+            border-color: var(--primary);
+            background: #e8f2f8;
+            cursor: pointer;
+        }
+        /* 检查结果状态 */
+        .drag-item.result-correct {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+            color: var(--correct) !important;
+            border-style: solid !important;
+            cursor: default !important;
+        }
+        .drag-item.result-wrong {
+            border-color: var(--wrong) !important;
+            background: var(--wrong-bg) !important;
+            color: var(--wrong) !important;
+            border-style: solid !important;
+            cursor: default !important;
+        }
+        .drag-item.result-hint {
+            border-color: var(--hint) !important;
+            background: var(--hint-bg) !important;
+            border-style: dashed !important;
+            box-shadow: 0 0 0 3px rgba(91, 155, 213, 0.2);
+        }
+        .encourage-box {
+            background: #f0f7fa;
+            padding: 14px;
+            border-radius: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.6;
+            border-left: 4px solid var(--primary);
+            animation: fadeIn 0.5s ease;
+        }
+        .encourage-box.perfect {
+            border-left-color: var(--correct);
+            background: #eaf7ed;
+            color: #3a7a4a;
+        }
+        .encourage-box.good {
+            border-left-color: var(--accent);
+            background: #fef8f0;
+        }
+        .encourage-box.try-again {
+            border-left-color: var(--wrong);
+            background: #fef0f0;
+        }
+
+        /* ========== 选择题 ========== */
+        .choice-question {
+            background: #f9fcfe;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .choice-question .q-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+            color: var(--primary);
+            background: #eaf4fa;
+            padding: 8px 14px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+        .option-item {
+            display: block;
+            padding: 12px 16px;
+            margin: 4px 0;
+            border: 2px solid #dce8f2;
+            border-radius: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+            font-size: 0.9rem;
+        }
+        .option-item:active {
+            transform: scale(0.97);
+        }
+        .option-item.selected-option {
+            border-color: var(--primary);
+            background: #e8f2f8;
+            font-weight: 700;
+        }
+        .option-item.correct-option {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+            color: var(--correct) !important;
+            font-weight: 700 !important;
+            cursor: default !important;
+        }
+        .option-item.wrong-option {
+            border-color: var(--wrong) !important;
+            background: var(--wrong-bg) !important;
+            color: var(--wrong) !important;
+            font-weight: 700 !important;
+            cursor: default !important;
+        }
+        .option-item.disabled-option {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .feedback-box {
+            background: #f0f7fa;
+            padding: 14px;
+            border-radius: 14px;
+            margin-top: 10px;
+            font-size: 0.84rem;
+            line-height: 1.7;
+            border-left: 4px solid var(--primary);
+            animation: fadeIn 0.4s ease;
+        }
+        .feedback-box.correct-fb {
+            border-left-color: var(--correct);
+            background: #eaf7ed;
+        }
+        .feedback-box.wrong-fb {
+            border-left-color: var(--wrong);
+            background: #fef0f0;
+        }
+
+        /* ========== 填空题 ========== */
+        .fill-card {
+            background: #f9fcfe;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .fill-card .fill-num {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            background: #eaf4fa;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+        .fill-text {
+            line-height: 2.6;
+            font-weight: 500;
+            font-size: 0.93rem;
+        }
+        .fill-input {
+            border: 2px solid #d0dce6;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            width: 125px;
+            background: #fff;
+            transition: 0.2s;
+            font-family: inherit;
+            margin: 0 3px;
+        }
+        .fill-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 184, 0.12);
+        }
+        .fill-input.correct-fill {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+            color: var(--correct) !important;
+            font-weight: 700 !important;
+        }
+        .fill-input.wrong-fill {
+            border-color: var(--wrong) !important;
+            background: var(--wrong-bg) !important;
+            color: var(--wrong) !important;
+        }
+        .fill-feedback {
+            background: #f0f7fa;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 0.84rem;
+            line-height: 1.8;
+            border-left: 4px solid var(--primary);
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* ========== 按钮 ========== */
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 28px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+            margin: 3px;
+            box-shadow: 0 3px 10px rgba(74, 144, 184, 0.2);
+        }
+        button:active {
+            transform: scale(0.94);
+        }
+        button:disabled {
+            background: #c0d4e0 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+            color: #8aa0b0 !important;
+        }
+        button.secondary {
+            background: #eaf4fa;
+            color: var(--primary);
+            box-shadow: none;
+        }
+        button.danger {
+            background: #fce8e8;
+            color: var(--wrong);
+            box-shadow: none;
+        }
+        button.success {
+            background: var(--correct);
+            box-shadow: 0 3px 10px rgba(92, 184, 120, 0.25);
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        /* ========== 错题统计 ========== */
+        .stats-circles {
+            display: flex;
+            justify-content: space-around;
+            margin: 14px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat-circle-wrap {
+            text-align: center;
+        }
+        .stat-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary);
+            margin: 0 auto 5px;
+            box-shadow: 0 3px 12px rgba(74, 144, 184, 0.12);
+            background: conic-gradient(var(--primary) 0deg, #dce8f2 0deg);
+        }
+        .wrong-list {
+            max-height: 320px;
+            overflow-y: auto;
+            background: #f9fcfe;
+            border-radius: 18px;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid var(--border);
+        }
+        .wrong-item {
+            border-bottom: 1px solid #e4eef4;
+            padding: 9px 5px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .wrong-item .redo-btn {
+            font-size: 0.72rem;
+            padding: 5px 12px;
+            margin-top: 3px;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <span class="logo-icon">📘</span>
+            <h1>东东的道法题库</h1>
+            <div class="subtitle">广东中考 · 术语翻译专项训练</div>
+        </header>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" data-panel="match">🔗 拖拽连线<span class="badge">8组</span></button>
+            <button class="tab-btn" data-panel="choice">✅ 选择辨析<span class="badge">15道</span></button>
+            <button class="tab-btn" data-panel="fill">✍️ 术语填空<span class="badge">30道</span></button>
+            <button class="tab-btn" data-panel="stats">📊 错题本</button>
+        </div>
+
+        <!-- 连线题面板 -->
+        <div id="panel-match" class="panel active">
+            <div class="progress-bar"><div class="progress-fill" id="match-progress"></div></div>
+            <div class="score-row"><span>📋 拖拽配对进度</span><span id="match-score">0/8</span></div>
+            <div id="match-set-container"></div>
+            <div id="match-encourage"></div>
+            <div class="btn-row">
+                <button id="match-check-btn">✅ 检查本组</button>
+                <button class="secondary" id="match-next-btn" disabled>下一组 ▶</button>
+                <button class="secondary" id="match-reset-btn">🔄 重置本组</button>
+            </div>
+        </div>
+
+        <!-- 选择题面板 -->
+        <div id="panel-choice" class="panel">
+            <div class="progress-bar"><div class="progress-fill" id="choice-progress"></div></div>
+            <div class="score-row"><span>✅ 选择题进度</span><span id="choice-score">0/15</span></div>
+            <div id="choice-container"></div>
+            <div class="btn-row">
+                <button class="secondary" id="choice-prev-btn" disabled>◀ 上一题</button>
+                <button class="secondary" id="choice-next-btn" disabled>下一题 ▶</button>
+            </div>
+        </div>
+
+        <!-- 填空题面板 -->
+        <div id="panel-fill" class="panel">
+            <div class="progress-bar"><div class="progress-fill" id="fill-progress"></div></div>
+            <div class="score-row"><span>✍️ 填空进度</span><span id="fill-score">0/30</span></div>
+            <div id="fill-container"></div>
+            <div class="btn-row">
+                <button class="secondary" id="fill-prev-btn" disabled>◀ 上一题</button>
+                <button id="fill-submit-btn">📝 提交本题</button>
+                <button class="secondary" id="fill-next-btn" disabled>下一题 ▶</button>
+            </div>
+        </div>
+
+        <!-- 错题统计面板 -->
+        <div id="panel-stats" class="panel">
+            <h3 style="text-align:center;color:var(--primary);">📊 错题统计中心</h3>
+            <div class="stats-circles">
+                <div class="stat-circle-wrap"><div class="stat-circle" id="circle-match">0%</div><p>连线</p></div>
+                <div class="stat-circle-wrap"><div class="stat-circle" id="circle-choice">0%</div><p>选择</p></div>
+                <div class="stat-circle-wrap"><div class="stat-circle" id="circle-fill">0%</div><p>填空</p></div>
+            </div>
+            <div class="wrong-list" id="wrong-list-container">暂无错题记录 🎉</div>
+            <div class="btn-row">
+                <button id="redo-all-btn" class="success">🔄 重做全部错题</button>
+                <button id="export-wrong-btn">📤 导出错题</button>
+                <button id="clear-wrong-btn" class="danger">🗑️ 清除记录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="redo-modal">
+        <div class="modal-box" id="redo-modal-content"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 题库数据 ====================
+            // 连线题：correct数组的值为right的索引，打乱顺序，右侧有干扰项
+            const matchSets = [{
+                id: 1,
+                left: ['"粤省事"让群众办事"零跑腿"', '村民监督村委会账目公开', '广东保护红树林湿地', '广彩粤绣入选非遗名录', '社区设立"居民议事厅"'],
+                right: ['依法行政/为人民服务', '民主监督', '人与自然和谐共生', '文化自信', '基层群众自治制度', '高质量发展'],
+                correct: [2, 0, 4, 1, 3]
+            }, {
+                id: 2,
+                left: ['深圳建设先行示范区', '国家严惩电信诈骗', '粤港澳大湾区跨境贸易', '青少年参加宪法晨读', '垃圾分类智能回收站'],
+                right: ['全面依法治国', '对外开放', '增强宪法意识', '绿色发展理念', '高质量发展', '乡村振兴'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 3,
+                left: ['研发国产大飞机C919', '养老金连续上涨', '举办中国国际进口博览会', '"双减"政策减轻负担', '保护湛江红树林'],
+                right: ['以人民为中心', '合作共赢', '保障未成年人权益', '生态文明', '创新驱动发展', '文化传承'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 4,
+                left: ['全国人大常委会修订法律', '网红因偷税被罚', '街道举办"板凳会议"', '中医药文化进校园', '河长制让河流变清'],
+                right: ['依法纳税是义务', '协商民主', '传承传统文化', '可持续发展', '科学立法', '严格执法'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 5,
+                left: ['神舟飞船发射成功', '乡村振兴促进法实施', '村民通过热线反映问题', '拒绝食用野生动物', '广交会吸引全球客商'],
+                right: ['法治保障', '公民监督权', '绿色生活方式', '经济全球化', '自主创新', '共同富裕'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 6,
+                left: ['国家医保谈判降价', '明星因醉驾被刑拘', '老旧小区加装电梯', '粤港澳青年创业基地', '非遗传承人进课堂'],
+                right: ['法律面前人人平等', '共享发展成果', '鼓励创新创业', '文化传承创新', '保障改善民生', '教育公平'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 7,
+                left: ['"天网"追逃贪官', '宪法宣誓仪式', '农民专业合作社分红', '广东"数字政府"建设', '志愿者参与抗疫'],
+                right: ['维护宪法权威', '集体经济', '法治政府', '服务奉献精神', '公正司法', '基层自治'],
+                correct: [4, 0, 1, 2, 3]
+            }, {
+                id: 8,
+                left: ['5G技术领先全球', '农村电商助力扶贫', '"双减"课后服务', '禁食野生动物立法', '中欧班列联通亚欧'],
+                right: ['共同富裕', '教育公平', '人与自然和谐', '人类命运共同体', '创新第一动力', '文化多样性'],
+                correct: [4, 0, 1, 2, 3]
+            }];
+
+            const choiceQuestions = [
+                { id: 1, q: '村民通过"板凳会议"商议修路方案，这体现了（ ）', options: ['人民代表大会制度', '基层群众自治制度',
+                        '民族区域自治制度', '多党合作和政治协商制度'
+                    ], answer: 1, analysis: '村民商议村务属于基层群众自治制度。A是根本政治制度，C针对民族地区，D是政党制度。' },
+                { id: 2, q: '国家严惩电信诈骗犯罪，体现的法治环节是（ ）', options: ['科学立法', '严格执法', '公正司法', '全民守法'], answer: 1,
+                    analysis: '严惩犯罪是执法机关依法打击，属于严格执法环节。' },
+                { id: 3, q: '"粤省事"让群众办事"零跑腿"，体现政府坚持（ ）', options: ['依法执政', '依法行政', '公正司法', '科学立法'], answer: 1,
+                    analysis: '政府简化办事流程，是依法行政、为人民服务的体现。依法执政的主体是党。' },
+                { id: 4, q: '我国研发C919大飞机，多项技术突破，说明（ ）', options: ['我国已是科技强国', '创新是引领发展第一动力', '改革开放是强国之路',
+                        '教育是民族振兴基石'
+                    ], answer: 1, analysis: '材料强调技术突破，对应创新驱动。A说法错误，我国还不是科技强国。' },
+                { id: 5, q: '养老金上涨、医保降价，共同体现（ ）', options: ['以人民为中心', '全面依法治国', '绿色发展', '文化自信'], answer: 0,
+                    analysis: '惠民政策体现以人民为中心的发展思想。' },
+                { id: 6, q: '网红因偷税被罚，说明（ ）', options: ['权利与义务相统一', '依法纳税是公民基本义务', '法律面前人人不平等', '税务机关可任意处罚'],
+                    answer: 1, analysis: '依法纳税是公民基本义务，违法必究。' },
+                { id: 7, q: '保护红树林湿地，反映的发展理念是（ ）', options: ['创新发展', '协调发展', '绿色发展', '共享发展'], answer: 2,
+                    analysis: '保护生态环境对应绿色发展理念。' },
+                { id: 8, q: '宪法宣誓仪式旨在（ ）', options: ['增强宪法意识', '提高经济收入', '促进文化繁荣', '加强国防建设'], answer: 0,
+                    analysis: '宪法宣誓维护宪法权威，增强宪法意识。' },
+                { id: 9, q: '粤港澳大湾区建设体现（ ）', options: ['乡村振兴', '区域协调发展', '西部大开发', '可持续发展'], answer: 1,
+                    analysis: '大湾区是区域协调发展战略的重要组成部分。' },
+                { id: 10, q: '"天网"追逃贪官体现（ ）', options: ['法律面前人人平等', '权利与义务相统一', '国家尊重保障人权', '民主集中制'], answer: 0,
+                    analysis: '任何人违法都受制裁，体现法律面前人人平等。' },
+                { id: 11, q: '广彩粤绣入选非遗有利于（ ）', options: ['增强文化自信', '提高经济增速', '完善法律体系', '加强国防'], answer: 0,
+                    analysis: '保护非遗传承文化，增强文化自信。' },
+                { id: 12, q: '中欧班列体现中国坚持（ ）', options: ['独立自主', '合作共赢', '称霸世界', '闭关锁国'], answer: 1,
+                    analysis: '中欧班列促进合作，体现合作共赢。' },
+                { id: 13, q: '"双减"政策体现对未成年人的（ ）', options: ['家庭保护', '学校保护', '社会保护', '司法保护'], answer: 2,
+                    analysis: '国家政策属于社会保护。' },
+                { id: 14, q: '深圳先行示范区核心目标是（ ）', options: ['回归传统农业', '实现高质量发展', '减少人口', '关闭工厂'], answer: 1,
+                    analysis: '先行示范区探索高质量发展新路径。' },
+                { id: 15, q: '志愿者抗疫体现的社会主义核心价值观是（ ）', options: ['富强', '民主', '友善', '敬业'], answer: 2,
+                    analysis: '志愿服务体现友善与奉献。' }
+            ];
+
+            const fillQuestions = [
+                { id: 1, text: '为解决"看病难"，国家完善医保政策，体现坚持____的发展思想，致力于保障____，体现____理念。', blanks: ['以人民为中心', '改善民生',
+                        '共享发展'
+                    ], keywords: [
+                        ['以人民为中心'],
+                        ['民生', '人民生活'],
+                        ['共享', '共享发展']
+                    ], analysis: '医保政策体现以人民为中心，保障民生，是共享发展成果的体现。' },
+                { id: 2, text: 'C919大飞机研发体现____战略，____是第一动力，需要____支撑。', blanks: ['科教兴国', '创新', '人才'], keywords: [
+                        ['科教兴国', '创新驱动'],
+                        ['创新', '科技'],
+                        ['人才', '教育']
+                    ], analysis: '大飞机体现科教兴国战略，创新是核心动力，人才是关键支撑。' },
+                { id: 3, text: '"粤省事"体现政府坚持____，建设____，践行____宗旨。', blanks: ['依法行政', '法治政府', '为人民服务'], keywords: [
+                        ['依法行政'],
+                        ['法治政府', '服务型政府'],
+                        ['为人民服务', '以人民为中心']
+                    ], analysis: '数字政府体现依法行政，建设法治政府，践行为人民服务宗旨。' },
+                { id: 4, text: '村民热线反映问题行使____权，板凳会议体现____民主，属于____制度。', blanks: ['监督', '协商', '基层群众自治'], keywords: [
+                        ['监督', '民主监督'],
+                        ['协商'],
+                        ['基层群众自治', '基层自治']
+                    ], analysis: '热线是监督权，板凳会议是协商民主，属于基层群众自治制度。' },
+                { id: 5, text: '保护红树林体现____理念，建设____，实现____。', blanks: ['绿色发展', '美丽中国', '人与自然和谐共生'], keywords: [
+                        ['绿色发展', '可持续发展'],
+                        ['美丽中国', '生态文明'],
+                        ['人与自然和谐', '和谐共生']
+                    ], analysis: '生态保护体现绿色发展理念，建设美丽中国，实现人与自然和谐共生。' },
+                { id: 6, text: '广彩粤绣入选非遗增强____，促进传统文化____，坚定____。', blanks: ['文化自信', '创造性转化', '文化自信'], keywords: [
+                        ['文化自信'],
+                        ['创造性转化', '创新性发展', '传承'],
+                        ['文化自信', '文化认同']
+                    ], analysis: '非遗增强文化自信，需要创造性转化和创新性发展。' },
+                { id: 7, text: '严惩电信诈骗体现____方略，坚持____平等，推进____建设。', blanks: ['依法治国', '法律面前人人', '法治中国'], keywords: [
+                        ['依法治国', '法治'],
+                        ['法律面前人人', '法律'],
+                        ['法治中国', '法治']
+                    ], analysis: '打击犯罪体现依法治国方略，法律面前人人平等，推进法治中国建设。' },
+                { id: 8, text: '中欧班列体现____国策，推动____，促进____。', blanks: ['对外开放', '人类命运共同体', '合作共赢'], keywords: [
+                        ['对外开放'],
+                        ['人类命运共同体'],
+                        ['合作共赢', '共同发展']
+                    ], analysis: '中欧班列是对外开放，推动构建人类命运共同体，促进合作共赢。' },
+                { id: 9, text: '宪法宣誓维护____，增强____，体现____原则。', blanks: ['宪法权威', '宪法意识', '依宪治国'], keywords: [
+                        ['宪法权威', '法律权威'],
+                        ['宪法意识', '法治意识'],
+                        ['依宪治国', '依法治国']
+                    ], analysis: '宣誓维护宪法权威，增强宪法意识，体现依宪治国原则。' },
+                { id: 10, text: '养老金上涨体现____成果共享，缩小____，促进____。', blanks: ['发展', '贫富差距', '公平正义'], keywords: [
+                        ['发展', '改革'],
+                        ['贫富差距', '收入差距'],
+                        ['公平正义', '公平']
+                    ], analysis: '养老金上涨共享发展成果，缩小贫富差距，促进公平正义。' },
+                { id: 11, text: '垃圾分类体现____生活方式，建设____社会，保护____。', blanks: ['绿色', '资源节约型', '生态环境'], keywords: [
+                        ['绿色', '低碳'],
+                        ['资源节约型', '环境友好型'],
+                        ['生态环境', '环境']
+                    ], analysis: '垃圾分类是绿色生活方式，建设资源节约型社会，保护生态环境。' },
+                { id: 12, text: '青少年参加宪法晨读增强____，树立____，做到____。', blanks: ['法治观念', '宪法意识', '自觉守法'], keywords: [
+                        ['法治观念', '法律意识'],
+                        ['宪法意识', '法治信仰'],
+                        ['自觉守法', '守法']
+                    ], analysis: '晨读增强法治观念，树立宪法意识，做到自觉守法。' },
+                { id: 13, text: '深圳先行示范区探索____，引领____，打造____。', blanks: ['高质量发展', '改革开放', '创新高地'], keywords: [
+                        ['高质量发展', '新发展'],
+                        ['改革开放', '深化改革'],
+                        ['创新高地', '先行示范']
+                    ], analysis: '深圳探索高质量发展，引领改革开放，打造创新高地。' },
+                { id: 14, text: '非遗传承人进课堂促进____，增强____，培养____。', blanks: ['文化传承', '文化认同', '民族自豪感'], keywords: [
+                        ['文化传承', '传承'],
+                        ['文化认同', '认同'],
+                        ['民族自豪感', '自豪']
+                    ], analysis: '非遗进课堂促进文化传承，增强文化认同，培养民族自豪感。' },
+                { id: 15, text: '严惩偷税体现____，维护____，保障____。', blanks: ['依法纳税', '社会公平', '国家利益'], keywords: [
+                        ['依法纳税', '纳税义务'],
+                        ['社会公平', '公平'],
+                        ['国家利益', '公共利益']
+                    ], analysis: '严惩偷税维护依法纳税义务，保障社会公平和国家利益。' },
+                { id: 16, text: '广交会体现____国策，促进____，推动____。', blanks: ['对外开放', '国际贸易', '经济全球化'], keywords: [
+                        ['对外开放'],
+                        ['国际贸易', '贸易'],
+                        ['经济全球化', '全球化']
+                    ], analysis: '广交会是对外开放窗口，促进国际贸易，推动经济全球化。' },
+                { id: 17, text: '双减政策保障____，促进____，体现____。', blanks: ['教育公平', '全面发展', '以人民为中心'], keywords: [
+                        ['教育公平', '公平'],
+                        ['全面发展', '健康成长'],
+                        ['以人民为中心', '以人为本']
+                    ], analysis: '双减保障教育公平，促进全面发展，体现以人民为中心。' },
+                { id: 18, text: '河长制体现____，保护____，实现____。', blanks: ['责任落实', '水资源', '可持续发展'], keywords: [
+                        ['责任落实', '责任制'],
+                        ['水资源', '水环境'],
+                        ['可持续发展', '永续发展']
+                    ], analysis: '河长制落实责任，保护水资源，实现可持续发展。' },
+                { id: 19, text: '数字政府建设提升____，方便____，体现____。', blanks: ['行政效率', '人民群众', '为人民服务'], keywords: [
+                        ['行政效率', '效率'],
+                        ['人民群众', '群众'],
+                        ['为人民服务', '服务宗旨']
+                    ], analysis: '数字政府提升效率，方便群众，体现为人民服务。' },
+                { id: 20, text: '乡村振兴战略促进____，缩小____，实现____。', blanks: ['农村发展', '城乡差距', '共同富裕'], keywords: [
+                        ['农村发展', '农业农村'],
+                        ['城乡差距', '差距'],
+                        ['共同富裕', '富裕']
+                    ], analysis: '乡村振兴促进农村发展，缩小城乡差距，实现共同富裕。' },
+                { id: 21, text: '拒绝食用野生动物体现____，保护____，维护____。', blanks: ['生态文明理念', '生物多样性', '生态平衡'], keywords: [
+                        ['生态文明', '绿色'],
+                        ['生物多样性', '物种'],
+                        ['生态平衡', '生态安全']
+                    ], analysis: '拒食野味体现生态文明，保护生物多样性，维护生态平衡。' },
+                { id: 22, text: '青年创业基地鼓励____，激发____，促进____。', blanks: ['创新创业', '市场活力', '经济发展'], keywords: [
+                        ['创新创业', '创业'],
+                        ['市场活力', '活力'],
+                        ['经济发展', '增长']
+                    ], analysis: '创业基地鼓励创新，激发市场活力，促进经济发展。' },
+                { id: 23, text: '宪法修订体现____，完善____，推进____。', blanks: ['与时俱进', '法律体系', '依法治国'], keywords: [
+                        ['与时俱进', '发展'],
+                        ['法律体系', '法治体系'],
+                        ['依法治国', '法治建设']
+                    ], analysis: '修宪体现与时俱进，完善法律体系，推进依法治国。' },
+                { id: 24, text: '志愿者精神体现____，践行____，弘扬____。', blanks: ['奉献精神', '核心价值观', '正能量'], keywords: [
+                        ['奉献精神', '奉献'],
+                        ['核心价值观', '社会主义'],
+                        ['正能量', '传统美德']
+                    ], analysis: '志愿精神体现奉献，践行核心价值观，弘扬正能量。' },
+                { id: 25, text: '知识产权保护鼓励____，保障____，建设____。', blanks: ['创新创造', '合法权益', '创新型国家'], keywords: [
+                        ['创新创造', '创新'],
+                        ['合法权益', '权益'],
+                        ['创新型国家', '科技强国']
+                    ], analysis: '保护知识产权鼓励创新，保障权益，建设创新型国家。' },
+                { id: 26, text: '老旧小区改造改善____，提升____，体现____。', blanks: ['居住条件', '生活品质', '共享发展'], keywords: [
+                        ['居住条件', '住房'],
+                        ['生活品质', '幸福感'],
+                        ['共享发展', '共同富裕']
+                    ], analysis: '旧改改善居住条件，提升生活品质，体现共享发展。' },
+                { id: 27, text: '维和行动体现中国____，维护____，促进____。', blanks: ['大国担当', '世界和平', '共同发展'], keywords: [
+                        ['大国担当', '责任'],
+                        ['世界和平', '和平'],
+                        ['共同发展', '发展']
+                    ], analysis: '维和体现大国担当，维护世界和平，促进共同发展。' },
+                { id: 28, text: '诚信建设要求____，践行____，营造____。', blanks: ['诚实守信', '核心价值观', '良好风气'], keywords: [
+                        ['诚实守信', '诚信'],
+                        ['核心价值观', '价值观'],
+                        ['良好风气', '氛围']
+                    ], analysis: '诚信建设要求诚实守信，践行核心价值观，营造良好风气。' },
+                { id: 29, text: '网络保护条例保障____，规范____，促进____。', blanks: ['未成年人权益', '网络秩序', '健康成长'], keywords: [
+                        ['未成年人权益', '青少年'],
+                        ['网络秩序', '秩序'],
+                        ['健康成长', '成长']
+                    ], analysis: '网络条例保障未成年人权益，规范网络秩序，促进健康成长。' },
+                { id: 30, text: '大湾区建设促进____，深化____，打造____。', blanks: ['区域协调发展', '粤港澳合作', '世界级城市群'], keywords: [
+                        ['区域协调发展', '协调'],
+                        ['粤港澳合作', '合作'],
+                        ['世界级城市群', '城市群']
+                    ], analysis: '大湾区促进区域协调，深化粤港澳合作，打造世界级城市群。' }
+            ];
+
+            // ==================== 状态管理 ====================
+            let currentMatchIdx = 0;
+            let matchUserPairs = {}; // {leftIdx: rightIdx}
+            let matchChecked = new Array(8).fill(false);
+            let matchResults = new Array(8).fill([]);
+
+            let currentChoiceIdx = 0;
+            let choiceSelected = new Array(15).fill(null);
+            let choiceSubmitted = new Array(15).fill(false);
+
+            let currentFillIdx = 0;
+            let fillSubmitted = new Array(30).fill(false);
+
+            let wrongBook = { match: [], choice: [], fill: [] };
+
+            function loadWrongBook() { try { const s = localStorage.getItem('dddf_wb2'); if (s) wrongBook = JSON.parse(
+                    s); } catch (e) {} }
+
+            function saveWrongBook() { localStorage.setItem('dddf_wb2', JSON.stringify(wrongBook)); }
+
+            function addWrongMatch(setId, left, correctR, userR) {
+                if (!wrongBook.match.find(m => m.setId === setId && m.left === left)) {
+                    wrongBook.match.push({ setId, left, correctRight: correctR, userRight: userR || '未拖拽' });
+                    saveWrongBook();
+                }
+            }
+
+            function removeWrongMatch(setId, left) {
+                wrongBook.match = wrongBook.match.filter(m => !(m.setId === setId && m.left === left));
+                saveWrongBook();
+            }
+
+            function addWrongChoice(q) {
+                if (!wrongBook.choice.find(c => c.id === q.id)) {
+                    wrongBook.choice.push({ id: q.id, question: q.q, options: q.options, userAnswer: q.options[
+                            choiceSelected[q.id - 1]], correctAnswer: q.options[q.answer], analysis: q.analysis });
+                    saveWrongBook();
+                }
+            }
+
+            function removeWrongChoice(id) { wrongBook.choice = wrongBook.choice.filter(c => c.id !== id);
+                saveWrongBook(); }
+
+            function addWrongFill(q, blankIdx, userAns, correctAns) {
+                const key = `${q.id}-${blankIdx}`;
+                if (!wrongBook.fill.find(f => f.key === key)) {
+                    wrongBook.fill.push({ key, qid: q.id, context: q.text, blankIndex: blankIdx, userAnswer: userAns,
+                        correctAnswer: correctAns, analysis: q.analysis });
+                    saveWrongBook();
+                }
+            }
+
+            function removeWrongFill(key) { wrongBook.fill = wrongBook.fill.filter(f => f.key !== key);
+            saveWrongBook(); }
+
+            // ==================== 鼓励语生成 ====================
+            function getEncourageHTML(type, score, total) {
+                const perfect = (score === total);
+                const zero = (score === 0);
+                let cls = 'encourage-box';
+                let msg = '';
+                if (type === 'match') {
+                    if (perfect) { cls += ' perfect';
+                        msg =
+                            '🎉 <strong>太棒了！全部配对正确！</strong><br>你对这些术语的掌握非常扎实，继续加油！'; } else if (zero) { cls +=
+                            ' try-again';
+                        msg = '💪 <strong>没有配对成功哦，别灰心！</strong><br>仔细看看标红的配对和蓝色提示，重新来过！'; } else { cls += ' good';
+                        msg =
+                            `👍 <strong>不错哦！对了 ${score}/${total} 组！</strong><br>再看看标红和蓝色提示的配对，争取下次全对！`; }
+                } else if (type === 'choice') {
+                    if (perfect) { cls += ' perfect';
+                        msg = '🌟 <strong>回答正确！</strong><br>你精准地抓住了材料的关键信息！'; } else { cls += ' try-again';
+                        msg = '💡 <strong>回答错误，别灰心！</strong><br>仔细看看下面的解析，下次一定能选对！'; }
+                } else if (type === 'fill') {
+                    if (perfect) { cls += ' perfect';
+                        msg = '🏆 <strong>完美！三个空全部答对！</strong><br>术语默写能力满分，继续保持！'; } else if (zero) { cls +=
+                            ' try-again';
+                        msg = '💪 <strong>三个空都没答对，继续努力！</strong><br>注意标准答案的规范表述，多记多练哦~'; } else { cls += ' good';
+                        msg =
+                            `👍 <strong>很好！对了 ${score}/${total} 空！</strong><br>注意标准答案的规范表述，争取下次全对~`; }
+                }
+                return `<div class="${cls}">${msg}</div>`;
+            }
+
+            // ==================== 连线题（拖拽） ====================
+            function renderMatchSet() {
+                const set = matchSets[currentMatchIdx];
+                const container = document.getElementById('match-set-container');
+                const encourageDiv = document.getElementById('match-encourage');
+                encourageDiv.innerHTML = '';
+                matchUserPairs = {};
+                let html = '<div class="drag-match-container">';
+                html +=
+                    '<div class="drag-left-col"><div class="drag-col-label">📌 左侧术语（拖拽到右侧）</div>';
+                set.left.forEach((text, i) => {
+                    html +=
+                        `<div class="drag-item left-drag" draggable="true" data-left="${i}" id="ldrag-${i}"><span class="badge-num">${i+1}</span>${text}</div>`;
+                });
+                html +=
+                    '</div><div class="drag-right-col"><div class="drag-col-label">🎯 右侧术语（放置区）<br><small style="font-weight:400;">含干扰项，请仔细辨析</small></div>';
+                set.right.forEach((text, i) => {
+                    html +=
+                        `<div class="drag-item right-drop" data-right="${i}" id="rdrop-${i}"><span class="badge-num">${String.fromCharCode(65+i)}</span>${text}</div>`;
+                });
+                html += '</div></div>';
+                container.innerHTML = html;
+
+                let draggedLeft = null;
+                document.querySelectorAll('.left-drag').forEach(el => {
+                    el.addEventListener('dragstart', e => {
+                        if (matchChecked[currentMatchIdx]) return;
+                        if (el.classList.contains('paired-left')) return;
+                        draggedLeft = el;
+                        el.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+                    el.addEventListener('dragend', e => {
+                        el.classList.remove('dragging');
+                        draggedLeft = null;
+                    });
+                });
+                document.querySelectorAll('.right-drop').forEach(el => {
+                    el.addEventListener('dragover', e => {
+                        e.preventDefault();
+                        if (matchChecked[currentMatchIdx]) return;
+                        el.classList.add('drag-over');
+                    });
+                    el.addEventListener('dragleave', e => { el.classList.remove('drag-over'); });
+                    el.addEventListener('drop', e => {
+                        e.preventDefault();
+                        el.classList.remove('drag-over');
+                        if (matchChecked[currentMatchIdx] || !draggedLeft) return;
+                        const leftIdx = parseInt(draggedLeft.dataset.left);
+                        const rightIdx = parseInt(el.dataset.right);
+                        // 如果该right已被占用，先取消旧配对
+                        for (const [l, r] of Object.entries(matchUserPairs)) {
+                            if (r === rightIdx) {
+                                delete matchUserPairs[l];
+                                const oldLeft = document.getElementById(`ldrag-${l}`);
+                                if (oldLeft) { oldLeft.classList.remove('paired-left');
+                                    oldLeft.setAttribute('draggable', 'true'); }
+                                const oldRight = document.getElementById(`rdrop-${r}`);
+                                if (oldRight) oldRight.classList.remove('paired-right');
+                            }
+                        }
+                        // 如果该left之前有配对，清理旧right
+                        if (matchUserPairs[leftIdx] !== undefined) {
+                            const oldR = matchUserPairs[leftIdx];
+                            const oldRightEl = document.getElementById(`rdrop-${oldR}`);
+                            if (oldRightEl) oldRightEl.classList.remove('paired-right');
+                        }
+                        matchUserPairs[leftIdx] = rightIdx;
+                        draggedLeft.classList.add('paired-left');
+                        draggedLeft.setAttribute('draggable', 'false');
+                        el.classList.add('paired-right');
+                        // 点击已配对right取消
+                        el.onclick = function() {
+                            if (matchChecked[currentMatchIdx]) return;
+                            delete matchUserPairs[leftIdx];
+                            draggedLeft.classList.remove('paired-left');
+                            draggedLeft.setAttribute('draggable', 'true');
+                            el.classList.remove('paired-right');
+                            el.onclick = null;
+                        };
+                    });
+                });
+
+                document.getElementById('match-check-btn').disabled = matchChecked[currentMatchIdx];
+                document.getElementById('match-next-btn').disabled = !matchChecked[currentMatchIdx];
+                updateMatchProgress();
+            }
+
+            function checkMatch() {
+                if (matchChecked[currentMatchIdx]) return;
+                const set = matchSets[currentMatchIdx];
+                let score = 0;
+                const results = [];
+                // 收集所有正确right索引
+                const correctRightSet = new Set(set.correct);
+                for (let i = 0; i < set.left.length; i++) {
+                    const userR = matchUserPairs[i];
+                    const correctR = set.correct[i];
+                    const isCorrect = (userR === correctR);
+                    if (isCorrect) score++;
+                    results.push({ leftIdx: i, rightIdx: userR, correct: isCorrect, correctRight: correctR });
+                    const leftEl = document.getElementById(`ldrag-${i}`);
+                    if (isCorrect) {
+                        leftEl.classList.add('result-correct');
+                        if (userR !== undefined) document.getElementById(`rdrop-${userR}`).classList.add(
+                            'result-correct');
+                    } else {
+                        leftEl.classList.add('result-wrong');
+                        if (userR !== undefined) document.getElementById(`rdrop-${userR}`).classList.add(
+                            'result-wrong');
+                        // 正确答案蓝色虚线高亮
+                        const correctEl = document.getElementById(`rdrop-${correctR}`);
+                        if (correctEl) correctEl.classList.add('result-hint');
+                        addWrongMatch(set.id, set.left[i], set.right[correctR], set.right[userR] || '未拖拽');
+                    }
+                }
+                // 如果全部正确，移除该组错题
+                if (score === set.left.length) {
+                    set.left.forEach((left, i) => removeWrongMatch(set.id, left));
+                }
+                matchResults[currentMatchIdx] = results;
+                matchChecked[currentMatchIdx] = true;
+                document.getElementById('match-check-btn').disabled = true;
+                document.getElementById('match-next-btn').disabled = false;
+
+                // 显示鼓励语 + 答案
+                const encourageDiv = document.getElementById('match-encourage');
+                let encHTML = getEncourageHTML('match', score, set.left.length);
+                encHTML +=
+                    '<div style="margin-top:8px;font-size:0.82rem;color:var(--text-light);"><strong>📝 正确答案：</strong><br>';
+                set.left.forEach((l, i) => {
+                    encHTML += `· ${l} → <span style="color:var(--correct);font-weight:700;">${set.right[set.correct[i]]}</span><br>`;
+                });
+                encHTML += '</div>';
+                encourageDiv.innerHTML = encHTML;
+                updateMatchProgress();
+            }
+
+            function resetMatch() {
+                if (matchChecked[currentMatchIdx]) return;
+                matchUserPairs = {};
+                document.querySelectorAll('.left-drag').forEach(el => {
+                    el.classList.remove('paired-left');
+                    el.setAttribute('draggable', 'true');
+                });
+                document.querySelectorAll('.right-drop').forEach(el => {
+                    el.classList.remove('paired-right');
+                    el.onclick = null;
+                });
+                document.getElementById('match-encourage').innerHTML = '';
+            }
+
+            function nextMatch() {
+                if (currentMatchIdx < matchSets.length - 1) {
+                    currentMatchIdx++;
+                    renderMatchSet();
+                }
+            }
+
+            function updateMatchProgress() {
+                const done = matchChecked.filter(Boolean).length;
+                document.getElementById('match-progress').style.width = (done / matchSets.length * 100) + '%';
+                document.getElementById('match-score').textContent = `${done}/${matchSets.length}`;
+            }
+
+            // ==================== 选择题 ====================
+            function renderChoice() {
+                const q = choiceQuestions[currentChoiceIdx];
+                const container = document.getElementById('choice-container');
+                let html = `<div class="choice-question"><div class="q-title">📝 第${currentChoiceIdx+1}题：${q.q}</div>`;
+                q.options.forEach((opt, idx) => {
+                    let cls = 'option-item';
+                    if (choiceSubmitted[q.id - 1]) {
+                        cls += ' disabled-option';
+                        if (idx === q.answer) cls += ' correct-option';
+                        else if (choiceSelected[q.id - 1] === idx) cls += ' wrong-option';
+                    } else if (choiceSelected[q.id - 1] === idx) {
+                        cls += ' selected-option';
+                    }
+                    html +=
+                        `<div class="${cls}" data-opt="${idx}" id="copt-${idx}">${String.fromCharCode(65+idx)}. ${opt}</div>`;
+                });
+                if (choiceSubmitted[q.id - 1]) {
+                    const isCorrect = choiceSelected[q.id - 1] === q.answer;
+                    const encHTML = getEncourageHTML('choice', isCorrect ? 1 : 0, 1);
+                    html +=
+                        `<div class="feedback-box ${isCorrect?'correct-fb':'wrong-fb'}">${encHTML}<br>💡 <strong>解析：</strong>${q.analysis}<br>✅ <strong>正确答案：</strong>${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</div>`;
+                }
+                html += '</div>';
+                container.innerHTML = html;
+
+                if (!choiceSubmitted[q.id - 1]) {
+                    document.querySelectorAll('.option-item').forEach(el => {
+                        el.addEventListener('click', () => {
+                            document.querySelectorAll('.option-item').forEach(e => e.classList
+                                .remove('selected-option'));
+                            el.classList.add('selected-option');
+                            choiceSelected[q.id - 1] = parseInt(el.dataset.opt);
+                            submitChoice();
+                        });
+                    });
+                }
+                document.getElementById('choice-prev-btn').disabled = (currentChoiceIdx === 0);
+                document.getElementById('choice-next-btn').disabled = (currentChoiceIdx === choiceQuestions
+                    .length - 1);
+                updateChoiceProgress();
+            }
+
+            function submitChoice() {
+                const q = choiceQuestions[currentChoiceIdx];
+                if (choiceSubmitted[q.id - 1]) return;
+                choiceSubmitted[q.id - 1] = true;
+                if (choiceSelected[q.id - 1] !== q.answer) {
+                    addWrongChoice(q);
+                } else {
+                    removeWrongChoice(q.id);
+                }
+                renderChoice();
+                updateChoiceProgress();
+            }
+
+            function prevChoice() { if (currentChoiceIdx > 0) { currentChoiceIdx--;
+                    renderChoice(); } }
+
+            function nextChoice() { if (currentChoiceIdx < choiceQuestions.length - 1) { currentChoiceIdx++;
+                    renderChoice(); } }
+
+            function updateChoiceProgress() {
+                const done = choiceSubmitted.filter(Boolean).length;
+                document.getElementById('choice-progress').style.width = (done / choiceQuestions.length * 100) + '%';
+                document.getElementById('choice-score').textContent = `${done}/${choiceQuestions.length}`;
+            }
+
+            // ==================== 填空题 ====================
+            function renderFill() {
+                const q = fillQuestions[currentFillIdx];
+                const container = document.getElementById('fill-container');
+                let html =
+                    `<div class="fill-card"><div class="fill-num">📝 第${currentFillIdx+1}题 / 共30题</div><div class="fill-text">`;
+                const parts = q.text.split('____');
+                parts.forEach((part, i) => {
+                    html += part;
+                    if (i < parts.length - 1) {
+                        const submitted = fillSubmitted[q.id - 1];
+                        let cls = 'fill-input';
+                        if (submitted) {
+                            const storedVal = sessionStorage.getItem(`fill_${q.id}_${i}`) || '';
+                            const kwList = q.keywords[i];
+                            let isCorrect = false;
+                            for (const kw of kwList) { if (storedVal.includes(kw) || kw.includes(storedVal)) { isCorrect =
+                                    true; break; } }
+                            cls += isCorrect ? ' correct-fill' : ' wrong-fill';
+                        }
+                        html +=
+                            `<input type="text" class="${cls}" id="finp-${i}" placeholder="请输入术语" ${submitted?'disabled':''} value="${submitted?sessionStorage.getItem('fill_'+q.id+'_'+i)||'':''}">`;
+                    }
+                });
+                html += '</div>';
+                if (fillSubmitted[q.id - 1]) {
+                    let score = 0;
+                    for (let i = 0; i < q.blanks.length; i++) {
+                        const sv = sessionStorage.getItem(`fill_${q.id}_${i}`) || '';
+                        const kwList = q.keywords[i];
+                        let isC = false;
+                        for (const kw of kwList) { if (sv.includes(kw) || kw.includes(sv)) { isC = true; break; } }
+                        if (isC) score++;
+                    }
+                    const encHTML = getEncourageHTML('fill', score, q.blanks.length);
+                    html += `<div class="fill-feedback">${encHTML}<br>💡 <strong>解析：</strong>${q.analysis}<br>📝 <strong>标准答案：</strong>`;
+                    q.blanks.forEach((b, i) => { html +=
+                            `空${i+1}：<span style="color:var(--correct);font-weight:700;">${b}</span> `; });
+                    html += '</div>';
+                }
+                html += '</div>';
+                container.innerHTML = html;
+
+                if (!fillSubmitted[q.id - 1]) {
+                    // 恢复暂存值
+                    for (let i = 0; i < q.blanks.length; i++) {
+                        const inp = document.getElementById(`finp-${i}`);
+                        if (inp) {
+                            inp.addEventListener('input', function() {
+                                sessionStorage.setItem(`fill_${q.id}_${i}`, this.value);
+                            });
+                        }
+                    }
+                }
+                document.getElementById('fill-submit-btn').disabled = fillSubmitted[q.id - 1];
+                document.getElementById('fill-prev-btn').disabled = (currentFillIdx === 0);
+                document.getElementById('fill-next-btn').disabled = (currentFillIdx === fillQuestions.length - 1);
+                updateFillProgress();
+            }
+
+            function submitFill() {
+                const q = fillQuestions[currentFillIdx];
+                if (fillSubmitted[q.id - 1]) return;
+                fillSubmitted[q.id - 1] = true;
+                let hasError = false;
+                for (let i = 0; i < q.blanks.length; i++) {
+                    const input = document.getElementById(`finp-${i}`);
+                    const userAns = input ? input.value.trim() : '';
+                    sessionStorage.setItem(`fill_${q.id}_${i}`, userAns);
+                    const kwList = q.keywords[i];
+                    let isCorrect = false;
+                    for (const kw of kwList) { if (userAns.includes(kw) || kw.includes(userAns)) { isCorrect = true; break; } }
+                    if (!isCorrect) { hasError = true;
+                        addWrongFill(q, i, userAns, q.blanks[i]); } else { removeWrongFill(`${q.id}-${i}`); }
+                }
+                if (!hasError) { for (let i = 0; i < q.blanks.length; i++) removeWrongFill(`${q.id}-${i}`); }
+                renderFill();
+                updateFillProgress();
+            }
+
+            function prevFill() { if (currentFillIdx > 0) { currentFillIdx--;
+                    renderFill(); } }
+
+            function nextFill() { if (currentFillIdx < fillQuestions.length - 1) { currentFillIdx++;
+                    renderFill(); } }
+
+            function updateFillProgress() {
+                const done = fillSubmitted.filter(Boolean).length;
+                document.getElementById('fill-progress').style.width = (done / fillQuestions.length * 100) + '%';
+                document.getElementById('fill-score').textContent = `${done}/${fillQuestions.length}`;
+            }
+
+            // ==================== 错题统计 ====================
+            function renderStats() {
+                const totalMatch = matchSets.length * 5;
+                let correctMatchCount = 0;
+                matchResults.forEach(arr => { if (arr.length) arr.forEach(r => { if (r.correct) correctMatchCount++; }); });
+                const totalChoice = choiceQuestions.length;
+                let correctChoiceCount = 0;
+                choiceSubmitted.forEach((sub, i) => { if (sub && choiceSelected[i] === choiceQuestions[i].answer)
+                        correctChoiceCount++; });
+                const totalFill = fillQuestions.reduce((a, q) => a + q.blanks.length, 0);
+                let correctFillCount = 0;
+                fillSubmitted.forEach((sub, idx) => {
+                    if (sub) {
+                        const q = fillQuestions[idx];
+                        for (let i = 0; i < q.blanks.length; i++) {
+                            const sv = sessionStorage.getItem(`fill_${q.id}_${i}`) || '';
+                            const kwList = q.keywords[i];
+                            let isC = false;
+                            for (const kw of kwList) { if (sv.includes(kw) || kw.includes(sv)) { isC = true; break; } }
+                            if (isC) correctFillCount++;
+                        }
+                    }
+                });
+                const mp = totalMatch ? Math.round((correctMatchCount / totalMatch) * 100) : 0;
+                const cp = totalChoice ? Math.round((correctChoiceCount / totalChoice) * 100) : 0;
+                const fp = totalFill ? Math.round((correctFillCount / totalFill) * 100) : 0;
+                document.getElementById('circle-match').style.background =
+                    `conic-gradient(var(--primary) ${mp*3.6}deg, #dce8f2 0deg)`;
+                document.getElementById('circle-match').textContent = mp + '%';
+                document.getElementById('circle-choice').style.background =
+                    `conic-gradient(var(--primary) ${cp*3.6}deg, #dce8f2 0deg)`;
+                document.getElementById('circle-choice').textContent = cp + '%';
+                document.getElementById('circle-fill').style.background =
+                    `conic-gradient(var(--primary) ${fp*3.6}deg, #dce8f2 0deg)`;
+                document.getElementById('circle-fill').textContent = fp + '%';
+
+                const listC = document.getElementById('wrong-list-container');
+                let h = '';
+                if (wrongBook.match.length === 0 && wrongBook.choice.length === 0 && wrongBook.fill.length === 0) {
+                    h = '🎉 暂无错题记录！继续加油！';
+                } else {
+                    if (wrongBook.match.length > 0) {
+                        h += '<p><strong>🔗 连线错题</strong></p>';
+                        wrongBook.match.forEach(m => {
+                            h +=
+                                `<div class="wrong-item">${m.left} → 你拖到：<span style="color:var(--wrong)">${m.userRight}</span> | 正确：<span style="color:var(--correct)">${m.correctRight}</span> <button class="redo-btn secondary" data-type="match" data-sid="${m.setId}">🔄 重做</button></div>`;
+                        });
+                    }
+                    if (wrongBook.choice.length > 0) {
+                        h += '<p><strong>✅ 选择错题</strong></p>';
+                        wrongBook.choice.forEach(c => {
+                            h +=
+                                `<div class="wrong-item">${c.question}<br>你选：<span style="color:var(--wrong)">${c.userAnswer}</span> | 正确：<span style="color:var(--correct)">${c.correctAnswer}</span> <button class="redo-btn secondary" data-type="choice" data-id="${c.id}">🔄 重做</button></div>`;
+                        });
+                    }
+                    if (wrongBook.fill.length > 0) {
+                        h += '<p><strong>✍️ 填空错题</strong></p>';
+                        wrongBook.fill.forEach(f => {
+                            h +=
+                                `<div class="wrong-item">${f.context.replace(/____/g,'___')}<br>空${f.blankIndex+1}：你填"<span style="color:var(--wrong)">${f.userAnswer}</span>" | 正确"<span style="color:var(--correct)">${f.correctAnswer}</span>" <button class="redo-btn secondary" data-type="fill" data-key="${f.key}">🔄 重做</button></div>`;
+                        });
+                    }
+                }
+                listC.innerHTML = h;
+                listC.querySelectorAll('.redo-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const type = btn.dataset.type;
+                        if (type === 'match') redoMatch(parseInt(btn.dataset.sid));
+                        if (type === 'choice') redoChoice(parseInt(btn.dataset.id));
+                        if (type === 'fill') redoFill(btn.dataset.key);
+                    });
+                });
+            }
+
+            function redoMatch(setId) {
+                switchPanel('match');
+                const idx = matchSets.findIndex(s => s.id === setId);
+                if (idx >= 0) { currentMatchIdx = idx;
+                    matchChecked[idx] = false;
+                    matchUserPairs = {};
+                    matchResults[idx] = [];
+                    renderMatchSet(); }
+            }
+
+            function redoChoice(id) {
+                switchPanel('choice');
+                const idx = choiceQuestions.findIndex(q => q.id === id);
+                if (idx >= 0) { currentChoiceIdx = idx;
+                    choiceSubmitted[id - 1] = false;
+                    choiceSelected[id - 1] = null;
+                    removeWrongChoice(id);
+                    renderChoice(); }
+            }
+
+            function redoFill(key) {
+                switchPanel('fill');
+                const qid = parseInt(key.split('-')[0]);
+                const idx = fillQuestions.findIndex(q => q.id === qid);
+                if (idx >= 0) { currentFillIdx = idx;
+                    fillSubmitted[qid - 1] = false;
+                    removeWrongFill(key);
+                    renderFill(); }
+            }
+
+            function redoAllWrong() {
+                if (wrongBook.match.length === 0 && wrongBook.choice.length === 0 && wrongBook.fill.length === 0) { alert(
+                        '🎉 没有错题需要重做！'); return; }
+                wrongBook.match.forEach(m => {
+                    const idx = matchSets.findIndex(s => s.id === m.setId);
+                    if (idx >= 0) { matchChecked[idx] = false;
+                        matchUserPairs = {};
+                        matchResults[idx] = []; }
+                });
+                wrongBook.choice.forEach(c => { choiceSubmitted[c.id - 1] = false;
+                    choiceSelected[c.id - 1] = null; });
+                wrongBook.fill.forEach(f => { fillSubmitted[f.qid - 1] = false; });
+                wrongBook = { match: [], choice: [], fill: [] };
+                saveWrongBook();
+                switchPanel('match');
+                currentMatchIdx = 0;
+                currentChoiceIdx = 0;
+                currentFillIdx = 0;
+                renderMatchSet();
+                renderChoice();
+                renderFill();
+                renderStats();
+                alert('✅ 所有错题已重置，请重新作答！答对后自动移出错题本。');
+            }
+
+            function exportWrongBook() {
+                let text = '📤 东东的道法题库 · 错题导出\n' + '='.repeat(35) + '\n';
+                wrongBook.match.forEach(m => { text +=
+                        `[连线] ${m.left} → 正确:${m.correctRight} | 你拖到:${m.userRight}\n`; });
+                wrongBook.choice.forEach(c => { text +=
+                        `[选择] ${c.question}\n你选:${c.userAnswer} | 正确:${c.correctAnswer}\n解析:${c.analysis}\n`; });
+                wrongBook.fill.forEach(f => { text +=
+                        `[填空] ${f.context.replace(/____/g,'___')} | 空${f.blankIndex+1}: 正确"${f.correctAnswer}" | 你填"${f.userAnswer}"\n解析:${f.analysis}\n`
+                        ; });
+                if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => alert('✅ 错题已复制到剪贴板！')); } else {
+                    const blob = new Blob([text], { type: 'text/plain' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = '东东道法错题.txt';
+                    a.click();
+                }
+            }
+
+            function clearWrongBook() {
+                if (confirm('确定清除所有错题记录吗？此操作不可恢复。')) { wrongBook = { match: [], choice: [], fill: [] };
+                    saveWrongBook();
+                    renderStats(); }
+            }
+
+            function switchPanel(name) {
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('panel-' + name).classList.add('active');
+                document.querySelector(`[data-panel="${name}"]`).classList.add('active');
+                if (name === 'stats') renderStats();
+            }
+
+            function init() {
+                loadWrongBook();
+                renderMatchSet();
+                renderChoice();
+                renderFill();
+                updateMatchProgress();
+                updateChoiceProgress();
+                updateFillProgress();
+                document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchPanel(b
+                    .dataset.panel)));
+                document.getElementById('match-check-btn').addEventListener('click', checkMatch);
+                document.getElementById('match-next-btn').addEventListener('click', nextMatch);
+                document.getElementById('match-reset-btn').addEventListener('click', resetMatch);
+                document.getElementById('choice-prev-btn').addEventListener('click', prevChoice);
+                document.getElementById('choice-next-btn').addEventListener('click', nextChoice);
+                document.getElementById('fill-submit-btn').addEventListener('click', submitFill);
+                document.getElementById('fill-prev-btn').addEventListener('click', prevFill);
+                document.getElementById('fill-next-btn').addEventListener('click', nextFill);
+                document.getElementById('redo-all-btn').addEventListener('click', redoAllWrong);
+                document.getElementById('export-wrong-btn').addEventListener('click', exportWrongBook);
+                document.getElementById('clear-wrong-btn').addEventListener('click', clearWrongBook);
+            }
+            init();
+        })();
+    </script>
+</body>
+</html>
